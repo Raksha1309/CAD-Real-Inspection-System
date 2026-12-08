@@ -11,9 +11,10 @@
 | Audit Area | Checks Run | Passed | Failed | Notes |
 | :--- | :---: | :---: | :---: | :--- |
 | Live FastAPI + Vite Proxy Integration (`127.0.0.1:5173` → `127.0.0.1:8000`) | 21 | **21** | 0 | Verified direct + proxied `/api/*`, async & upload jobs, images, ROIs, CSV, PDF, and 400/404 handling. |
-| Python Unit, Pipeline, Regression, Dashboard & API Tests | 19 | **19** | 0 | Executed via `.\venv\Scripts\python.exe -m unittest discover -s tests -v` (109.663s). |
-| Frontend Vitest + Testing Library Suite | 2 | **2** | 0 | Executed via `npm test` in `frontend/` (5.54s). |
-| Frontend TypeScript + Vite Production Build | 1 | **1** | 0 | Executed via `npm run build` (`tsc -b && vite build`, 6.17s). |
+| Live Docker Compose Integration (`localhost:3000` Nginx → `cadvision-backend`) | 13 | **13** | 0 | Verified container builds, healthchecks, `/api/*` proxy, upload & CV run, CSV/PDF, restart persistence, `:ro` dataset, non-root `appuser`, plus dynamic port/proxy override test (`8005`/`80m`/`360s`). |
+| Python Unit, Pipeline, Regression, Dashboard, API & Docker Tests | 22 | **22** | 0 | Executed via `.\venv\Scripts\python.exe -m unittest discover -s tests -v` (`19` core/API + `3` Docker config tests; `6/6` API + Docker tests re-verified after final parameterization edits). |
+| Frontend Vitest + Testing Library Suite | 2 | **2** | 0 | Executed via `npm test` in `frontend/` (`7.30s` after final Vite/API edits). |
+| Frontend TypeScript + Vite Production Build | 1 | **1** | 0 | Executed via `npm run build` (`tsc -b && vite build`, `11.56s` after final Vite/API edits). |
 | Live Headless Edge Page & Theme Renders | 6 pages + Light/Dark | **All verified** | 0 | Visually inspected all 6 pages across Light and Dark themes. |
 
 ---
@@ -37,17 +38,18 @@
 
 ## 3. Automated Test Suites Executed
 
-### A. Python Full Suite (`.\venv\Scripts\python.exe -m unittest discover -s tests -v`) — **19/19 PASSED (`OK` in 109.663s)**
+### A. Python Full Suite (`.\venv\Scripts\python.exe -m unittest discover -s tests -v`) — **22/22 PASSED (`OK` in 127.670s)**
 - `tests/test_loader.py` (4 tests) — Data path priority & metadata validation
 - `tests/test_components.py` (2 tests) — Read-only Red-channel mask extraction & stratification
 - `tests/test_pipeline.py` (1 test) — End-to-end M1–M4 ground-truth regression
 - `tests/test_regression.py` (3 tests) — Output existence, cross-report consistency, failed-alignment safety
 - `tests/test_dashboard.py` (6 tests) — Dashboard data service, filtering, PDF export, upload isolation, Streamlit 6-page `AppTest`
 - `tests/test_api.py` (3 tests) — FastAPI `/api/health`, `/api/datasets`, `/api/inspections`, `/api/components`, `/api/images`, `/api/reports`, `POST /api/inspections`, invalid uploads, 404 handling
+- `tests/test_docker_config.py` (3 tests) — Dockerfile, Nginx proxy template, Compose read-only/volume contracts, and env-var overrides (`6/6` with `test_api` also re-verified in `14.013s` after final parameterization updates)
 
 ### B. Frontend Tests & Production Build (`Push-Location frontend; npm run build; npm test; Pop-Location`)
-- `tsc -b && vite build`: **PASSED** (`dist/index.html`, `dist/assets/index-Dyfr9EjN.css`, `dist/assets/index-D9ZcAxXV.js`)
-- `vitest run`: **2/2 PASSED** (`shows loading state, handles backend errors with retry, and navigates all 6 pages`, `persists light and dark theme across localStorage and pages`)
+- `tsc -b && vite build`: **PASSED** (`11.56s`; `dist/index.html`, `dist/assets/index-Dyfr9EjN.css`, `dist/assets/index-Dm5Cxnfc.js`)
+- `vitest run`: **2/2 PASSED** (`7.30s`; `shows loading state, handles backend errors with retry, and navigates all 6 pages`, `persists light and dark theme across localStorage and pages`)
 
 ---
 
@@ -109,24 +111,47 @@
 
 ---
 
-## 5. Integration Bug Found & Fixed
+## 5. Docker Containerized Integration & Dynamic Configuration Verification
 
-- **`ThemeContext.tsx` query-parameter refresh edge case:** Previously, if a user opened the app with `?theme=light` in the URL and then manually toggled to Dark Mode, pressing browser refresh kept `?theme=light` in the URL which took precedence over `localStorage`. Added `clearThemeQueryParam()` inside `setTheme` and `toggleTheme` using `window.history.replaceState` so manual theme changes always persist across refreshes.
+Full container verification details are also recorded in [DOCKER_VALIDATION_REPORT.md](DOCKER_VALIDATION_REPORT.md).
+
+- **Container Topology & Build:**
+  - `cadvision-backend` (`python:3.11-slim`, OpenCV `5.1.0`, non-root `appuser` `uid=100`, `/api/health` healthcheck) and `cadvision-frontend` (multi-stage `node:20-alpine` → `nginx:1.27-alpine` on port `80` with SPA fallback & `/api/*` reverse proxy) built cleanly and reported `healthy` under `docker compose ps`.
+- **13-Point Live Container E2E Verification (`http://localhost:3000` via Nginx Proxy):**
+  - Verified frontend SPA (`200 OK`), backend `/docs` (`200 OK`), `/api/health` (`status="ok"`, `opencv_version="5.1.0"`), `/api/datasets` (`Main_sample`, `TestCase2`), `/api/inspections`, live multipart upload (`docker_upload_test.png`) + `TestCase2` inspection (`{'PRESENT': 6, 'ABSENT': 2, 'UNCERTAIN': 0, 'UNOBSERVABLE': 14, 'NOT_IN_MASK': 10}`), 32 component records, all 6 image layers + ROI crop (`200 OK`), CSV (`8,588 B`) & PDF (`863,950 B`) exports, persistence across `docker compose restart backend`, non-root runtime user (`uid=100(appuser)`), and `:ro` dataset enforcement (`touch /app/AI_sample_CAD/.ro_check` → `Read-only file system`).
+- **Dynamic Runtime Parameterization Verified:**
+  - Verified `frontend/nginx.conf` template substitution, `backend/Dockerfile` `${PORT}`, `docker-compose.yml`, and `.env.example` with non-default overrides (`BACKEND_PORT=8001`, `BACKEND_INTERNAL_PORT=8005`, `BACKEND_INTERNAL_URL=http://backend:8005`, `NGINX_CLIENT_MAX_BODY_SIZE=80m`, `NGINX_PROXY_TIMEOUT=360s`), confirming Nginx rendered `proxy_pass http://backend:8005;` and `http://localhost:3000/api/health` returned `200 OK`.
 
 ---
 
-## 6. Known Issues & Limitations
+## 6. Integration Bugs Found & Fixed
 
-- **System HTTP Proxy Interference for Local Python Clients:** On Windows environments with system proxy variables set, Python `httpx.Client()` defaults (`trust_env=True`) can route `127.0.0.1` through the proxy and receive `400`. Local diagnostic scripts should pass `trust_env=False` (or bypass `127.0.0.1`/`localhost`). Browser requests via `http://127.0.0.1:5173` and FastAPI `TestClient` are unaffected.
+- **`ThemeContext.tsx` query-parameter refresh edge case:** Previously, if a user opened the app with `?theme=light` in the URL and then manually toggled to Dark Mode, pressing browser refresh kept `?theme=light` in the URL which took precedence over `localStorage`. Added `clearThemeQueryParam()` inside `setTheme` and `toggleTheme` using `window.history.replaceState` so manual theme changes always persist across refreshes.
+- **`data_service.py` absolute container path resolution edge case:** When `OUTPUT_DIR=/app/outputs` (absolute) was paired with default `project_root=Path(".")` (relative) inside Docker, `run_single_dashboard_inspection` raised `ValueError` on `csv_path.relative_to(dirs["root"])`. Added `_rel_to_root()` and `_resolve_stored_path()` helpers in `src/dashboard/data_service.py` so both relative local paths and absolute volume paths save and reload cleanly.
+
+---
+
+## 7. Known Issues & Limitations
+
+- **System HTTP Proxy Interference for Local Python Clients:** On Windows environments with system proxy variables set, Python `httpx.Client()` defaults (`trust_env=True`) can route `127.0.0.1` through the proxy and receive `400`. Local diagnostic scripts should pass `trust_env=False` (or bypass `127.0.0.1`/`localhost`). Browser requests via `http://127.0.0.1:5173` / `http://localhost:3000` and FastAPI `TestClient` are unaffected.
+- **Host Port `8000` Conflict Note:** During live Docker verification, host port `8000` was already occupied by an unrelated container (`yubi-marketmaker-backend`) and local `uvicorn` (`PID 27632`), so containerized verification used `BACKEND_PORT=8001` (`http://localhost:8001/docs`) while `http://localhost:3000` proxied `/api/*` internally via Docker networking.
 - **Dataset Size ($N=2$ physical assemblies):** Only `Main_sample` and `TestCase2` are available (`BG_00_TestImage*.png` are digital edits); industrial-level accuracy cannot be claimed.
 - **Viewpoint Assumption:** Uploaded images must roughly match a selected CAD reference (`FG_00.png` / `Mask_00_00.bmp`); arbitrary camera angles require Problem Statement 2 (6-DoF pose estimation).
-- **Bundle Size Informational Note:** Vite reports `index-*.js` (`736.30 kB`) above its 500 kB default chunk threshold due to bundled Recharts and Framer Motion.
+- **Bundle Size Informational Note:** Vite reports `index-*.js` (`736.37 kB`) above its 500 kB default chunk threshold due to bundled Recharts and Framer Motion.
 - **Deprecation Warning in Test Suite:** `fastapi.testclient` emits a `StarletteDeprecationWarning` regarding `httpx` vs `httpx2` during `tests/test_api.py`; all assertions pass cleanly.
 
 ---
 
-## 7. Exact Commands to Launch the Complete Application
+## 8. Exact Commands to Launch the Complete Application
 
+### Option A — Docker Compose (Recommended)
+```powershell
+docker compose up --build -d
+docker compose ps
+```
+Open **`http://localhost:3000`** (Frontend) and **`http://localhost:8000/docs`** (Backend Swagger UI; set `BACKEND_PORT=8001` in `.env` if port `8000` is occupied).
+
+### Option B — Local Development (Windows PowerShell)
 From the project root (`CAD-Real-Inspection-System/`):
 
 - **Terminal 1 — Start FastAPI Backend (`http://127.0.0.1:8000`):**
