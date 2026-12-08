@@ -1,0 +1,6 @@
+group_name,image_name,evaluation_category,global_alignment_method,edge_match_5px_after,chamfer_dist_after_px,PRESENT,ABSENT,UNCERTAIN,UNOBSERVABLE,NOT_IN_MASK,absent_components,uncertain_components
+Main_sample,BG_00.png,Baseline physical reference,identity,0.318,12.71,12,0,2,15,3,None,[7] large_washer_4; [25] hex nut style 1 gradeab_iso-7_BRep_1.017
+Main_sample,BG_00_TestImage.png,Digitally modified test variant,identity,0.3022,13.55,10,2,2,15,3,[10] large_washer_1; [24] hex nut style 1 gradeab_iso-7_BRep_1.021,[7] large_washer_4; [25] hex nut style 1 gradeab_iso-7_BRep_1.017
+Main_sample,BG_00_TestImage2.png,Digitally modified test variant,identity,0.3087,13.11,11,0,3,15,3,None,[7] large_washer_4; [10] large_washer_1; [25] hex nut style 1 gradeab_iso-7_BRep_1.017
+Main_sample,BG_00_TestImage3.png,Digitally modified test variant,identity,0.3139,13.12,12,0,2,15,3,None,[7] large_washer_4; [25] hex nut style 1 gradeab_iso-7_BRep_1.017
+TestCase2,BG_00.png,Genuine physical defect,ecc_euclidean,0.4646,9.98,6,2,0,14,10,[30] Bolts_M8_2; [31] Bolts_M8_1,None

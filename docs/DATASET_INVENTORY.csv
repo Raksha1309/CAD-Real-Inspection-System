@@ -1,0 +1,12 @@
+Filename,Sample group,File type,Dimensions,Channels,File size
+0000.json,Main sample,JSON (UTF-8 annotation mapping),N/A,N/A,2832 bytes (2.77 KB)
+BG_00.png,Main sample,PNG image (real physical assembly),4032x3024,4 (RGBA; alpha=255),6317610 bytes (6.02 MB)
+BG_00_TestImage.png,Main sample,PNG image (edited physical test - missing top-right fastener),4032x3024,4 (RGBA; alpha=255),5424269 bytes (5.17 MB)
+BG_00_TestImage2.png,Main sample,PNG image (edited physical test - altered/shifted top-right fastener),4032x3024,4 (RGBA; 304 px alpha<255),5512418 bytes (5.26 MB)
+BG_00_TestImage3.png,Main sample,PNG image (edited physical test - corrupted top-left bolt texture),4032x3024,4 (RGBA; alpha=255),7236647 bytes (6.90 MB)
+FG_00.png,Main sample,PNG image (CAD reference render on black background),4032x3024,4 (RGBA; alpha=255),4756494 bytes (4.54 MB)
+Mask_00_00.bmp,Main sample,BMP image (32-bpp on disk; CAD stencil mask in R channel),4032x3024,3 (RGB decoded; G=0 B=0),48771126 bytes (46.51 MB)
+0000.json,TestCase2,JSON (UTF-8 annotation mapping; key '0000_00.bmp'),N/A,N/A,2505 bytes (2.45 KB)
+BG_00.png,TestCase2,PNG image (real physical assembly - 2 top bolts absent),2902x2176,4 (RGBA; alpha=255),5790228 bytes (5.52 MB)
+FG_00.png,TestCase2,PNG image (CAD reference render on black background),2902x2176,4 (RGBA; alpha=255),2854266 bytes (2.72 MB)
+Mask_00_00.bmp,TestCase2,BMP image (32-bpp on disk; CAD stencil mask in R channel),2902x2176,3 (RGB decoded; G=0 B=0),25259062 bytes (24.09 MB)

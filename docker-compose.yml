@@ -1,0 +1,53 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: cadvision-backend
+    restart: unless-stopped
+    ports:
+      - "${BACKEND_PORT:-8000}:${BACKEND_INTERNAL_PORT:-8000}"
+    environment:
+      PORT: ${BACKEND_INTERNAL_PORT:-8000}
+      DATASET_DIR: ${DATASET_DIR:-/app/AI_sample_CAD}
+      OUTPUT_DIR: ${OUTPUT_DIR:-/app/outputs}
+      UPLOAD_DIR: ${UPLOAD_DIR:-/app/outputs/dashboard/uploads}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173}
+    volumes:
+      - "${DATASET_HOST_PATH:-./AI_sample_CAD}:/app/AI_sample_CAD:ro"
+      - inspection_uploads:/app/outputs/dashboard/uploads
+      - inspection_runs:/app/outputs/dashboard/runs
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import os, urllib.request; port = os.environ.get('PORT', '8000'); urllib.request.urlopen(f'http://127.0.0.1:{port}/api/health', timeout=5)\""]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+    networks:
+      - cadvision-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: cadvision-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    environment:
+      BACKEND_INTERNAL_URL: ${BACKEND_INTERNAL_URL:-http://backend:8000}
+      NGINX_CLIENT_MAX_BODY_SIZE: ${NGINX_CLIENT_MAX_BODY_SIZE:-64m}
+      NGINX_PROXY_TIMEOUT: ${NGINX_PROXY_TIMEOUT:-300s}
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - cadvision-net
+
+volumes:
+  inspection_uploads:
+  inspection_runs:
+
+networks:
+  cadvision-net:
+    driver: bridge

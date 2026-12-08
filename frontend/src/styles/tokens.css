@@ -1,0 +1,137 @@
+:root {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Consistent Spacing & Radius Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  --transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-med: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme="dark"] {
+  --bg-canvas: #090d14;
+  --bg-radial-1: rgba(14, 116, 144, 0.16);
+  --bg-radial-2: rgba(37, 99, 235, 0.11);
+  --bg-glass: rgba(16, 23, 36, 0.72);
+  --bg-glass-elevated: rgba(21, 30, 46, 0.86);
+  --bg-glass-strong: rgba(13, 19, 30, 0.90);
+  --bg-surface: rgba(19, 27, 43, 0.85);
+  --bg-surface-solid: #131b2b;
+  --bg-surface-hover: rgba(30, 41, 59, 0.72);
+  --bg-input: rgba(13, 20, 33, 0.90);
+  --bg-table-head: rgba(13, 19, 31, 0.88);
+  --bg-skeleton: rgba(148, 163, 184, 0.10);
+  --bg-skeleton-shine: rgba(148, 163, 184, 0.20);
+
+  --border-glass: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.25);
+  --border-highlight: rgba(255, 255, 255, 0.06);
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  --accent-primary: #38bdf8;
+  --accent-secondary: #06b6d4;
+  --accent-soft: rgba(56, 189, 248, 0.13);
+  --accent-soft-2: rgba(6, 182, 212, 0.06);
+  --accent-border: rgba(56, 189, 248, 0.34);
+
+  --shadow-glass: 0 10px 30px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-soft: 0 4px 14px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  --shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  --chart-grid: rgba(148, 163, 184, 0.12);
+  --chart-text: #cbd5e1;
+  --tooltip-bg: rgba(12, 18, 30, 0.95);
+
+  --status-present-fg: #4ade80;
+  --status-present-bg: rgba(34, 197, 94, 0.13);
+  --status-present-border: rgba(34, 197, 94, 0.36);
+
+  --status-absent-fg: #f87171;
+  --status-absent-bg: rgba(239, 68, 68, 0.14);
+  --status-absent-border: rgba(239, 68, 68, 0.38);
+
+  --status-uncertain-fg: #fbbf24;
+  --status-uncertain-bg: rgba(245, 158, 11, 0.14);
+  --status-uncertain-border: rgba(245, 158, 11, 0.38);
+
+  --status-unobs-fg: #94a3b8;
+  --status-unobs-bg: rgba(100, 116, 139, 0.16);
+  --status-unobs-border: rgba(100, 116, 139, 0.32);
+
+  --status-notmask-fg: #cbd5e1;
+  --status-notmask-bg: rgba(71, 85, 105, 0.22);
+  --status-notmask-border: rgba(100, 116, 139, 0.30);
+}
+
+:root[data-theme="light"] {
+  --bg-canvas: #f3f5f8;
+  --bg-radial-1: rgba(2, 132, 199, 0.07);
+  --bg-radial-2: rgba(14, 165, 233, 0.05);
+  --bg-glass: rgba(255, 255, 255, 0.78);
+  --bg-glass-elevated: rgba(255, 255, 255, 0.92);
+  --bg-glass-strong: rgba(255, 255, 255, 0.90);
+  --bg-surface: rgba(248, 250, 252, 0.90);
+  --bg-surface-solid: #ffffff;
+  --bg-surface-hover: rgba(241, 245, 249, 0.95);
+  --bg-input: rgba(255, 255, 255, 0.95);
+  --bg-table-head: rgba(248, 250, 252, 0.95);
+  --bg-skeleton: rgba(15, 23, 42, 0.06);
+  --bg-skeleton-shine: rgba(15, 23, 42, 0.12);
+
+  --border-glass: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.16);
+  --border-highlight: rgba(255, 255, 255, 0.80);
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  --accent-primary: #0284c7;
+  --accent-secondary: #0891b2;
+  --accent-soft: rgba(2, 132, 199, 0.09);
+  --accent-soft-2: rgba(8, 145, 178, 0.04);
+  --accent-border: rgba(2, 132, 199, 0.28);
+
+  --shadow-glass: 0 8px 24px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-soft: 0 2px 10px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-hover: 0 10px 24px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+
+  --chart-grid: rgba(15, 23, 42, 0.07);
+  --chart-text: #334155;
+  --tooltip-bg: rgba(255, 255, 255, 0.96);
+
+  --status-present-fg: #15803d;
+  --status-present-bg: rgba(34, 197, 94, 0.11);
+  --status-present-border: rgba(22, 163, 74, 0.30);
+
+  --status-absent-fg: #b91c1c;
+  --status-absent-bg: rgba(239, 68, 68, 0.10);
+  --status-absent-border: rgba(220, 38, 38, 0.30);
+
+  --status-uncertain-fg: #b45309;
+  --status-uncertain-bg: rgba(245, 158, 11, 0.12);
+  --status-uncertain-border: rgba(217, 119, 6, 0.30);
+
+  --status-unobs-fg: #475569;
+  --status-unobs-bg: rgba(100, 116, 139, 0.11);
+  --status-unobs-border: rgba(100, 116, 139, 0.25);
+
+  --status-notmask-fg: #334155;
+  --status-notmask-bg: rgba(148, 163, 184, 0.15);
+  --status-notmask-border: rgba(100, 116, 139, 0.24);
+}

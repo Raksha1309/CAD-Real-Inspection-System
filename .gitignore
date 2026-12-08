@@ -1,0 +1,33 @@
+# Python environments & caches
+venv/
+.venv/
+env/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node & Frontend build artifacts
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/coverage/
+*.tsbuildinfo
+
+# Local environment overrides (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+
+# Runtime dashboard uploads & temporary inspection runs
+outputs/dashboard/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
