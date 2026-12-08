@@ -51,13 +51,71 @@
 
 ---
 
-## 4. Integration Bug Found & Fixed
+## 4. Visual Integration Evidence (Live UI & Pipeline Renders)
+
+### A. Full-Stack UI Verification (Dark, Light & Mobile Themes)
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="screenshots/fullstack_overview_dark.png" alt="Overview Dashboard Dark Theme" />
+      <br /><sub><strong>Overview (Dark Theme)</strong> — Live KPI telemetry, status chart &amp; history table</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="screenshots/fullstack_overview_light.png" alt="Overview Dashboard Light Theme" />
+      <br /><sub><strong>Overview (Light Theme)</strong> — Verified <code>data-theme="light"</code> &amp; persistence across refresh</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="screenshots/fullstack_visual_dark.png" alt="Visual Inspection Page" />
+      <br /><sub><strong>Visual Inspection</strong> — Multi-layer Physical / CAD / Overlay / Annotated viewer</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="screenshots/fullstack_explorer_light.png" alt="Component Explorer Light Theme" />
+      <br /><sub><strong>Component Explorer (Light Theme)</strong> — 32 mapped parts, cue scores &amp; ROI crops</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="screenshots/fullstack_reports_dark.png" alt="Reports Page Dark Theme" />
+      <br /><sub><strong>Reports &amp; Exports</strong> — Separated Absent vs Uncertain audit &amp; CSV/PDF downloads</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="screenshots/fullstack_mobile_dark.png" alt="Mobile Responsive Layout" />
+      <br /><sub><strong>Responsive Mobile Layout</strong> — Verified drawer navigation &amp; stacked telemetry cards</sub>
+    </td>
+  </tr>
+</table>
+
+### B. Backend Image & Diagnostic Outputs Served via `/api/inspections/{id}/images/{kind}`
+
+<table>
+  <tr>
+    <td width="33%" align="center">
+      <img src="../outputs/annotated/TestCase2_BG_00_annotated.png" alt="TestCase2 Annotated Inspection" />
+      <br /><sub><strong>TestCase2 Annotated</strong> — <code>6 PRESENT</code>, <code>2 ABSENT</code> (<code>[30]</code>, <code>[31]</code>)</sub>
+    </td>
+    <td width="33%" align="center">
+      <img src="../outputs/annotated/TestCase2_BG_00_alignment_diagnostic.png" alt="TestCase2 Alignment Diagnostic" />
+      <br /><sub><strong>TestCase2 Alignment Diagnostic</strong> — ECC Euclidean edge alignment check</sub>
+    </td>
+    <td width="33%" align="center">
+      <img src="../outputs/annotated/Main_sample_BG_00_TestImage_annotated.png" alt="Main Sample TestImage Annotated" />
+      <br /><sub><strong>Main_sample TestImage</strong> — <code>10 PRESENT</code>, <code>2 ABSENT</code> (<code>[10]</code>, <code>[24]</code>)</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 5. Integration Bug Found & Fixed
 
 - **`ThemeContext.tsx` query-parameter refresh edge case:** Previously, if a user opened the app with `?theme=light` in the URL and then manually toggled to Dark Mode, pressing browser refresh kept `?theme=light` in the URL which took precedence over `localStorage`. Added `clearThemeQueryParam()` inside `setTheme` and `toggleTheme` using `window.history.replaceState` so manual theme changes always persist across refreshes.
 
 ---
 
-## 5. Known Issues & Limitations
+## 6. Known Issues & Limitations
 
 - **System HTTP Proxy Interference for Local Python Clients:** On Windows environments with system proxy variables set, Python `httpx.Client()` defaults (`trust_env=True`) can route `127.0.0.1` through the proxy and receive `400`. Local diagnostic scripts should pass `trust_env=False` (or bypass `127.0.0.1`/`localhost`). Browser requests via `http://127.0.0.1:5173` and FastAPI `TestClient` are unaffected.
 - **Dataset Size ($N=2$ physical assemblies):** Only `Main_sample` and `TestCase2` are available (`BG_00_TestImage*.png` are digital edits); industrial-level accuracy cannot be claimed.
@@ -67,7 +125,7 @@
 
 ---
 
-## 6. Exact Commands to Launch the Complete Application
+## 7. Exact Commands to Launch the Complete Application
 
 From the project root (`CAD-Real-Inspection-System/`):
 
