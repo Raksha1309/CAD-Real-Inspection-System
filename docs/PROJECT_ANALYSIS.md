@@ -38,6 +38,29 @@ In a standard AR / synthetic compositing workflow, `BG_00` denotes the **real ba
 - **`FG_00.png`** = CAD reference appearance render (not a real foreground crop).
 - **`Mask_00_00.bmp`** = CAD ground-truth stencil segmentation corresponding to `FG_00.png`.
 
+### 1.4 Dataset Visual Comparison (Physical vs. CAD Reference vs. Stencil Mask)
+
+<table>
+  <tr>
+    <th align="center">Sample Group</th>
+    <th align="center">Physical Capture (<code>BG_00.png</code>)</th>
+    <th align="center">CAD Reference (<code>FG_00.png</code>)</th>
+    <th align="center">Stencil Mask (<code>R-Channel</code>)</th>
+  </tr>
+  <tr>
+    <td align="center"><strong>Main_sample</strong><br /><code>4032 &times; 3024</code></td>
+    <td align="center"><img src="../AI_sample_CAD/BG_00.png" alt="Main sample physical capture" /></td>
+    <td align="center"><img src="../AI_sample_CAD/FG_00.png" alt="Main sample CAD render" /></td>
+    <td align="center"><img src="../outputs/annotated/Main_sample_original_mask.png" alt="Main sample original stencil mask" /></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>TestCase2</strong><br /><code>2902 &times; 2176</code></td>
+    <td align="center"><img src="../AI_sample_CAD/TestCase2/BG_00.png" alt="TestCase2 physical defect capture" /></td>
+    <td align="center"><img src="../AI_sample_CAD/TestCase2/FG_00.png" alt="TestCase2 CAD render" /></td>
+    <td align="center"><img src="../outputs/annotated/TestCase2_original_mask.png" alt="TestCase2 original stencil mask" /></td>
+  </tr>
+</table>
+
 ---
 
 ## 2. Image Technical Analysis
@@ -103,6 +126,29 @@ Morphological `3×3` erosion and connected-component analysis revealed a critica
 
 > **Design Rule:** Mask sanitization via morphological erosion / minimum interior-area & minimum connected-component thickness filtering is **mandatory** before inspection. Otherwise, the detector would attempt to inspect 1-pixel anti-aliasing artifacts spread across the entire box perimeter as if they were real parts.
 
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="../outputs/annotated/Main_sample_cad_components_overview.png" alt="Main sample CAD components overview" />
+      <br /><sub><strong>Main_sample Component Stratification</strong> — Inspectable vs. boundary-only / unobservable stencils</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="../outputs/annotated/TestCase2_cad_components_overview.png" alt="TestCase2 CAD components overview" />
+      <br /><sub><strong>TestCase2 Component Stratification</strong> — 8 inspectable vs. 14 boundary-only / 10 zero-pixel stencils</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="../outputs/annotated/Main_sample_cad_components_grid.png" alt="Main sample component crop grid" />
+      <br /><sub><strong>Main_sample Component ROI Grid</strong> — Individual CAD component regions</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="../outputs/annotated/TestCase2_cad_components_grid.png" alt="TestCase2 component crop grid" />
+      <br /><sub><strong>TestCase2 Component ROI Grid</strong> — Individual CAD component regions</sub>
+    </td>
+  </tr>
+</table>
+
 ---
 
 ## 5. Visual Inspection & Alignment Feasibility
@@ -121,6 +167,29 @@ Morphological `3×3` erosion and connected-component analysis revealed a critica
   - **Yes, they can be aligned**, provided alignment uses **geometry/edge/silhouette cues + local ROI refinement** rather than raw intensity SIFT:
     1. **Global Coarse Registration (when viewpoints/resolutions differ):** Rescale/pad to common scale; segment or suppress background clutter around the assembly silhouette; register CAD silhouette/edge contours to physical edge maps via Distance Transform (Chamfer matching) + Hough/box-corner & circular-hole RANSAC (or learned cross-domain matchers if needed later).
     2. **Local Per-Component ROI Refinement:** Even when globally aligned, residual 5–25 px perspective distortion occurs. Searching a local neighborhood (±25–40 px) around each component's projected CAD mask (using normalized gradient cross-correlation, edge Chamfer score, and circular/hexagonal shape cues) prevents false `Absent` verdicts caused by slight misalignment (such as `BG_00_TestImage2.png` or `TestCase2` bolts).
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="../outputs/annotated/Main_sample_BG_00_alignment_diagnostic.png" alt="Main sample alignment diagnostic" />
+      <br /><sub><strong>Main_sample Alignment Diagnostic</strong> — Identity projection &amp; CAD edge overlay check</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="../outputs/annotated/TestCase2_BG_00_alignment_diagnostic.png" alt="TestCase2 alignment diagnostic" />
+      <br /><sub><strong>TestCase2 Alignment Diagnostic</strong> — ECC Euclidean alignment (<code>dx=+2.56 px</code>, <code>dy=+16.23 px</code>)</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="../outputs/annotated/Main_sample_BG_00_TestImage_annotated.png" alt="Main sample TestImage annotated output" />
+      <br /><sub><strong>Main_sample TestImage Output</strong> — Removed <code>[10]</code> &amp; <code>[24]</code> marked <code>ABSENT</code> (Red)</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="../outputs/annotated/TestCase2_BG_00_annotated.png" alt="TestCase2 annotated output" />
+      <br /><sub><strong>TestCase2 Output</strong> — Physically missing M8 bolts (<code>[30]</code>, <code>[31]</code>) marked <code>ABSENT</code> (Red)</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
